@@ -34,42 +34,32 @@ ARG USERNAME=user
 ARG USER_UID=1000
 ARG USER_GID=$USER_UID
 
-# Create the user
+# Create the user and set bash as the default shell
 RUN groupadd --gid $USER_GID $USERNAME \
     && useradd --uid $USER_UID --gid $USER_GID -m $USERNAME \
-    #
-    # [Optional] Add sudo support. Omit if you don't need to install software after connecting.
+    && usermod --shell /bin/bash $USERNAME \
     && apt-get update \
     && apt-get install -y sudo \
     && echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
     && chmod 0440 /etc/sudoers.d/$USERNAME
 
+RUN apt-get install passwd -y    
+RUN apt-get install openssh-server -y
 
-RUN pip3 install scipy
-RUN pip3 install numpy
-RUN pip3 install matplotlib
-RUN pip3 install cvxopt
+# Create the SSH privilege separation directory
+RUN mkdir -p /run/sshd
+
+RUN echo $USERNAME:$USERNAME | chpasswd
+EXPOSE 22
+
+RUN pip3 install scipy numpy matplotlib cvxopt jupyterlab ipykernel pandas unstructured reportlab pyyaml seaborn
 
 RUN git clone https://github.com/robotarium/robotarium_python_simulator.git
 WORKDIR /code/robotarium_python_simulator
 RUN pip3 install .
 
-RUN pip3 install jupyterlab
-RUN pip3 install ipykernel
-RUN pip3 install pandas
-RUN pip3 install unstructured
-RUN pip3 install reportlab
-RUN pip3 install pyyaml
-RUN pip3 install seaborn
-
-# ********************************************************
-# * Anything else you want to do like clean up goes here *
-# ********************************************************
-
-# [Optional] Set the default user. Omit if you want to keep the default as root.
-USER $USERNAME
-
 WORKDIR /code/
 
-ENTRYPOINT [ "jupyter", "lab", "--ip=0.0.0.0", "--port=10101" ]
+# Final CMD instruction to run SSH daemon in the foreground
+CMD ["/usr/sbin/sshd", "-D"]
 
