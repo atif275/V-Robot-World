@@ -40,13 +40,19 @@ Start the container in detached mode:
 
 ## Accessing JupyterLab
 
-Once the container is running, you can access JupyterLab:
+Once the container is running, you can access JupyterLab in one of two ways:
 
-```bash
-./jupyter.sh
-```
+1. **Open in the Browser**:
+   ```bash
+   ./jupyter.sh
+   ```
+   - **Note:** This script will automatically open JupyterLab in your default browser.
 
-- **Note:** This script will automatically open JupyterLab in your default browser.
+2. **Open in VS Code**:
+   ```bash
+   ./jupyter_vs_code.sh
+   ```
+   - **Note:** This script will start JupyterLab without launching a browser and open **VS Code**. Ensure that the `code` command is set up in your system’s PATH for this to work.
 
 ---
 
@@ -54,7 +60,7 @@ Once the container is running, you can access JupyterLab:
 
 ### Enter the Running Container
 
-To access the container shell, run:
+To access the container shell, run (locally or jupyterlab):
 
 ```bash
 ./exec.sh
