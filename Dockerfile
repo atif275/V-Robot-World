@@ -59,6 +59,7 @@ WORKDIR /code/robotarium_python_simulator
 RUN pip3 install .
 
 WORKDIR /code/
+ENV DISPLAY=:0
 
 # Final CMD instruction to run SSH daemon in the foreground
 CMD ["/usr/sbin/sshd", "-D"]
