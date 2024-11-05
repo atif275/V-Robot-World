@@ -53,6 +53,7 @@ RUN echo $USERNAME:$USERNAME | chpasswd
 EXPOSE 22
 
 RUN pip3 install scipy numpy matplotlib cvxopt jupyterlab ipykernel pandas unstructured reportlab pyyaml seaborn
+RUN pip3 install shapely
 
 RUN git clone https://github.com/robotarium/robotarium_python_simulator.git
 WORKDIR /code/robotarium_python_simulator
