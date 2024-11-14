@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackboard System</title>
+</head>
+<body>
+    <h1>Blackboard System Interface</h1>
+
+    <!-- Section to create a new task -->
+    <h2>Create Task</h2>
+    <form id="create-task-form">
+        <label>Task Action: <input type="text" id="action" required></label><br>
+        <label>Robot IDs (comma-separated): <input type="text" id="robots" required></label><br>
+        <label>Location (x, y): <input type="text" id="location" required></label><br>
+        <label>Created By: <input type="text" id="created_by" required></label><br>
+        <button type="button" onclick="createTask()">Create Task</button>
+    </form>
+
+    <hr>
+
+    <!-- Section to read data from the blackboard -->
+    <h2>Read Data</h2>
+    <form id="read-data-form">
+        <label>Key: <input type="text" id="read-key" required></label><br>
+        <label>Robot ID (optional): <input type="text" id="read-robot-id"></label><br>
+        <button type="button" onclick="readData()">Read Data</button>
+    </form>
+    <div id="read-result"></div>
+
+    <hr>
+
+    <!-- Section to check if data exists -->
+    <h2>Check Data Exists</h2>
+    <form id="check-exists-form">
+        <label>Key: <input type="text" id="exists-key" required></label><br>
+        <label>Robot ID (optional): <input type="text" id="exists-robot-id"></label><br>
+        <button type="button" onclick="checkDataExists()">Check Data Exists</button>
+    </form>
+    <div id="exists-result"></div>
+
+    <hr>
+
+    <!-- Section to remove data from the blackboard -->
+    <h2>Remove Data</h2>
+    <form id="remove-data-form">
+        <label>Key: <input type="text" id="remove-key" required></label><br>
+        <label>Robot ID (optional): <input type="text" id="remove-robot-id"></label><br>
+        <button type="button" onclick="removeData()">Remove Data</button>
+    </form>
+    <div id="remove-result"></div>
+
+    <hr>
+
+    <!-- Section to list all data -->
+    <h2>List All Data</h2>
+    <button type="button" onclick="listAllData()">List Data</button>
+    <div id="list-result"></div>
+
+    <script>
+        // Function to create a new task
+        async function createTask() {
+            const task = {
+                action: document.getElementById('action').value,
+                robots: document.getElementById('robots').value.split(','),
+                location: document.getElementById('location').value,
+                created_by: document.getElementById('created_by').value,
+                timestamp: new Date().toISOString(),
+                lineage: [],
+                permissions: { owner: 'rwx', group: 'rwx', others: 'rwx' },
+                expiry: new Date(new Date().getTime() + 60*60*1000).toISOString()
+            };
+            const response = await fetch('/tasks', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(task)
+            });
+            if (response.ok) {
+                alert('Task created successfully!');
+            }
+        }
+
+        // Function to read data from the blackboard
+        async function readData() {
+            const key = document.getElementById('read-key').value;
+            const robotId = document.getElementById('read-robot-id').value;
+            const url = `/read?key=${key}${robotId ? `&robot_id=${robotId}` : ''}`;
+            const response = await fetch(url);
+            const result = await response.json();
+            document.getElementById('read-result').textContent = JSON.stringify(result);
+        }
+
+        // Function to check if data exists
+        async function checkDataExists() {
+            const key = document.getElementById('exists-key').value;
+            const robotId = document.getElementById('exists-robot-id').value;
+            const url = `/exists?key=${key}${robotId ? `&robot_id=${robotId}` : ''}`;
+            const response = await fetch(url);
+            const result = await response.json();
+            document.getElementById('exists-result').textContent = result.exists ? "Data exists" : "Data does not exist";
+        }
+
+        // Function to remove data from the blackboard
+        async function removeData() {
+            const key = document.getElementById('remove-key').value;
+            const robotId = document.getElementById('remove-robot-id').value;
+            const response = await fetch('/remove', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key: key, robot_id: robotId })
+            });
+            if (response.ok) {
+                document.getElementById('remove-result').textContent = 'Data removed successfully';
+            }
+        }
+
+        // Function to list all data on the blackboard
+        async function listAllData() {
+            const response = await fetch('/list');
+            const result = await response.json();
+            document.getElementById('list-result').textContent = JSON.stringify(result);
+        }
+    </script>
+</body>
+</html>

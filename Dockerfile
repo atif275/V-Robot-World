@@ -55,6 +55,8 @@ EXPOSE 22
 
 RUN pip3 install scipy numpy matplotlib cvxopt jupyterlab ipykernel pandas unstructured reportlab pyyaml seaborn
 RUN pip3 install shapely
+RUN pip install Flask Flask-SQLAlchemy
+
 
 RUN git clone https://github.com/atif275/robotarium_python_simulator.git
 WORKDIR /code/robotarium_python_simulator
